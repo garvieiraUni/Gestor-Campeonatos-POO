@@ -1,6 +1,9 @@
 import { garantir } from '../compartilhado/erros';
 import { Id, novoId } from '../compartilhado/id';
 
+/** Posições aceitas (futebol). A tela mostra essas opções em uma lista de seleção. */
+export const POSICOES = ['Goleiro', 'Zagueiro', 'Meio', 'Atacante'] as const;
+
 export interface JogadorSnapshot {
   id: Id;
   nome: string;
@@ -35,6 +38,9 @@ export class Jogador {
   }
 
   static criar(dados: Omit<JogadorSnapshot, 'id' | 'posicao'> & { posicao?: string | null }): Jogador {
+    // quem restaura dados antigos não passa por aqui: só novos cadastros precisam usar as posições da lista
+    const posicao = dados.posicao?.trim();
+    garantir(!posicao || (POSICOES as readonly string[]).includes(posicao), `A posição deve ser uma destas: ${POSICOES.join(', ')}`);
     return new Jogador({ id: novoId(), posicao: null, ...dados });
   }
 

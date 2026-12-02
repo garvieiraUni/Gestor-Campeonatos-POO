@@ -3,14 +3,16 @@ import { Link, useParams } from 'react-router-dom';
 import { mensagemDeErro } from '../api/cliente';
 import { useAcaoNoCampeonato, useCampeonato } from '../api/hooks';
 import { CampeonatoDetalhe, EventoJson, PartidaJson, TipoEvento, pode } from '../api/tipos';
-import { Aviso, BolaIcone, Botao, Carregando, CartaoIcone, Painel } from '../components/ui';
+import { Aviso, BolaIcone, Botao, Carregando, CartaoIcone, ConfirmarAcao, Painel } from '../components/ui';
 
 /** Súmula da partida: os organizadores registram gols e cartões; os demais acompanham. */
 export function Sumula() {
   const { id = '', partidaId = '' } = useParams();
   const { data: c, isLoading, error } = useCampeonato(id);
   const acao = useAcaoNoCampeonato(id);
-  const [minuto, setMinuto] = useState(1);
+  // o minuto é guardado como texto para dar para apagar tudo e digitar de novo
+  const [minuto, setMinuto] = useState('1');
+  const [confirmando, setConfirmando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [penaltis, setPenaltis] = useState({ mandante: '', visitante: '' });
 
@@ -32,12 +34,20 @@ export function Sumula() {
       setErro(mensagemDeErro(e));
     }
   };
-  const registrar = (tipo: TipoEvento, jogadorId: string) => executar('/eventos', { tipo, jogadorId, minuto });
-  const finalizar = () =>
-    executar(
+  const registrar = (tipo: TipoEvento, jogadorId: string) => {
+    if (minuto === '') {
+      setErro('Informe o minuto do lance');
+      return;
+    }
+    return executar('/eventos', { tipo, jogadorId, minuto: Number(minuto) });
+  };
+  const finalizar = async () => {
+    await executar(
       '/finalizar',
       partida.eliminatoria && empatada ? { penaltisMandante: Number(penaltis.mandante), penaltisVisitante: Number(penaltis.visitante) } : {},
     );
+    setConfirmando(false);
+  };
 
   return (
     <div>
@@ -66,11 +76,15 @@ export function Sumula() {
           <label className="flex items-center gap-2 text-sm font-medium">
             Minuto
             <input
-              type="number"
-              min={0}
-              max={200}
+              type="text"
+              inputMode="numeric"
+              maxLength={3}
+              aria-label="Minuto do lance"
               value={minuto}
-              onChange={(e) => setMinuto(Math.max(0, Math.min(200, Number(e.target.value))))}
+              onChange={(e) => {
+                const digitos = e.target.value.replace(/\D/g, '');
+                setMinuto(digitos !== '' && Number(digitos) > 200 ? '200' : digitos);
+              }}
               className="numeros w-20 rounded-lg border border-linha bg-papel px-2 py-1.5 text-center font-display text-lg font-bold"
             />
           </label>
@@ -83,10 +97,25 @@ export function Sumula() {
               <input aria-label="Pênaltis visitante" className="numeros w-14 rounded-lg border border-linha bg-papel px-2 py-1.5 text-center" value={penaltis.visitante} onChange={(e) => setPenaltis({ ...penaltis, visitante: e.target.value.replace(/\D/g, '') })} />
             </div>
           )}
-          <Botao variante="perigo" onClick={finalizar} carregando={acao.isPending}>
+          <Botao variante="perigo" onClick={() => setConfirmando(true)}>
             Finalizar partida
           </Botao>
         </div>
+      )}
+
+      {confirmando && (
+        <ConfirmarAcao titulo="Encerrar a partida?" rotuloConfirmar="Sim, encerrar" aoConfirmar={finalizar} aoCancelar={() => setConfirmando(false)} carregando={acao.isPending}>
+          <p>
+            <strong className="text-tinta">
+              {partida.mandante.nome} {partida.placar.mandante} × {partida.placar.visitante} {partida.visitante.nome}
+            </strong>
+            {partida.eliminatoria && empatada && penaltis.mandante !== '' && penaltis.visitante !== '' && (
+              <span> (pênaltis {penaltis.mandante} × {penaltis.visitante})</span>
+            )}
+          </p>
+          <p>Depois de encerrada, a súmula não pode mais ser alterada e a classificação é atualizada.</p>
+          {erro && <Aviso>{erro}</Aviso>}
+        </ConfirmarAcao>
       )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem_minmax(0,1fr)]">

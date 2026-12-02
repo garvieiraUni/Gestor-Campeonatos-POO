@@ -35,10 +35,7 @@ export function Layout() {
                     <span className="numeros ml-1.5 rounded-full bg-campo px-1.5 py-0.5 text-[11px] font-bold text-white">{convites.length}</span>
                   )}
                 </NavLink>
-                <span className="ml-2 hidden items-center gap-1.5 text-suave sm:inline-flex">
-                  Olá, {usuario.nome.split(' ')[0]}
-                  {ehAdm && <span className="rounded-full bg-vermelho/10 px-2 py-0.5 text-[11px] font-bold text-vermelho">ADM</span>}
-                </span>
+                {ehAdm && <span className="ml-2 hidden rounded-full bg-vermelho/10 px-2 py-0.5 text-[11px] font-bold text-vermelho sm:inline">ADM</span>}
                 <button
                   onClick={() => {
                     sair();

@@ -4,7 +4,7 @@ import { mensagemDeErro } from '../api/cliente';
 import { useAcaoNoCampeonato } from '../api/hooks';
 import { CampeonatoDetalhe, Equipe } from '../api/tipos';
 import { useAuth } from '../auth/AuthContext';
-import { Aviso, Botao, Campo, ROTULO_MODO, SeloInscricao } from './ui';
+import { Aviso, Botao, Campo, ROTULO_MODO, SeletorDePosicao, SeloInscricao } from './ui';
 
 interface LinhaJogador {
   nome: string;
@@ -151,7 +151,7 @@ function FormularioDeTime({
               <input className="col-span-2 min-w-0 rounded-md border border-linha bg-cartao px-2 py-1.5 text-sm" aria-label={`Número do jogador ${i + 1}`} inputMode="numeric" required value={l.numero} onChange={(e) => mudar(i, 'numero', e.target.value)} />
               <input className="col-span-10 min-w-0 rounded-md border border-linha bg-cartao px-2 py-1.5 text-sm sm:col-span-4" placeholder="Nome" aria-label={`Nome do jogador ${i + 1}`} required minLength={2} value={l.nome} onChange={(e) => mudar(i, 'nome', e.target.value)} />
               <input className="col-span-6 min-w-0 rounded-md border border-linha bg-cartao px-2 py-1.5 text-sm sm:col-span-3" placeholder="Documento (RA)" aria-label={`Documento do jogador ${i + 1}`} required value={l.documento} onChange={(e) => mudar(i, 'documento', e.target.value)} />
-              <input className="col-span-5 min-w-0 rounded-md border border-linha bg-cartao px-2 py-1.5 text-sm sm:col-span-2" placeholder="Posição" aria-label={`Posição do jogador ${i + 1}`} value={l.posicao} onChange={(e) => mudar(i, 'posicao', e.target.value)} />
+              <SeletorDePosicao className="col-span-5 bg-cartao sm:col-span-2" valor={l.posicao} aoMudar={(v) => mudar(i, 'posicao', v)} rotulo="Posição" />
               <button
                 type="button"
                 className="col-span-1 text-suave hover:text-vermelho disabled:opacity-30"

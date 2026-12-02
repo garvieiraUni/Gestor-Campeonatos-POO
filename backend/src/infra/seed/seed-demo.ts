@@ -32,7 +32,7 @@ function aleatorio(semente: number) {
 
 const NOMES = ['Lucas', 'Gabriel', 'Rafael', 'Pedro', 'Mateus', 'Gustavo', 'Felipe', 'Bruno', 'Thiago', 'Diego', 'Caio', 'Vinícius', 'Arthur', 'Enzo', 'Davi', 'Henrique', 'João', 'Leonardo', 'Murilo', 'Samuel'];
 const SOBRENOMES = ['Silva', 'Souza', 'Oliveira', 'Santos', 'Lima', 'Pereira', 'Costa', 'Almeida', 'Ribeiro', 'Carvalho', 'Gomes', 'Martins', 'Rocha', 'Barbosa', 'Moreira', 'Teixeira'];
-const POSICOES = ['Goleiro', 'Fixo', 'Ala', 'Ala', 'Pivô', 'Ala', 'Fixo', 'Pivô', 'Ala', 'Goleiro'];
+const POSICOES = ['Goleiro', 'Zagueiro', 'Meio', 'Meio', 'Atacante', 'Meio', 'Zagueiro', 'Atacante', 'Meio', 'Goleiro'];
 
 function montar(
   criadorId: string,

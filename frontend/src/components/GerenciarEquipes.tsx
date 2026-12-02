@@ -2,7 +2,7 @@ import { FormEvent, useState } from 'react';
 import { useAcaoNoCampeonato } from '../api/hooks';
 import { mensagemDeErro } from '../api/cliente';
 import { CampeonatoDetalhe, Equipe } from '../api/tipos';
-import { Aviso, Botao, Campo, Vazio } from './ui';
+import { Aviso, Botao, Campo, SeletorDePosicao, Vazio } from './ui';
 
 /** Lista as equipes; com `editavel`, permite inscrever equipes e montar elencos. */
 export function GerenciarEquipes({ campeonato, editavel }: { campeonato: CampeonatoDetalhe; editavel: boolean }) {
@@ -129,7 +129,7 @@ function CartaoEquipe({ equipe, campeonatoId, editavel, min, max }: { equipe: Eq
           />
           <input className="col-span-9 sm:col-span-10 w-full min-w-0 rounded-md border border-linha bg-papel px-2 py-1.5 text-sm" placeholder="Nome do jogador" required minLength={2} value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
           <input className="col-span-6 sm:col-span-5 w-full min-w-0 rounded-md border border-linha bg-papel px-2 py-1.5 text-sm" placeholder="Documento (RA)" required value={form.documento} onChange={(e) => setForm({ ...form, documento: e.target.value })} />
-          <input className="col-span-6 sm:col-span-4 w-full min-w-0 rounded-md border border-linha bg-papel px-2 py-1.5 text-sm" placeholder="Posição" value={form.posicao} onChange={(e) => setForm({ ...form, posicao: e.target.value })} />
+          <SeletorDePosicao className="col-span-6 w-full bg-papel sm:col-span-4" valor={form.posicao} aoMudar={(v) => setForm({ ...form, posicao: v })} />
           <Botao type="submit" className="col-span-12 !py-1.5 sm:col-span-3">
             Adicionar
           </Botao>

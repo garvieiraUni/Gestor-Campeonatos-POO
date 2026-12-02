@@ -1,5 +1,5 @@
 import { Criterio, Formato, ModoInscricao, Regulamento, Visibilidade } from '../api/tipos';
-import { Aviso, Campo, DESCRICAO_MODO, DESCRICAO_VISIBILIDADE, ROTULO_FORMATO, ROTULO_MODO, ROTULO_VISIBILIDADE, Selecao } from './ui';
+import { Aviso, CampoNumero, DESCRICAO_MODO, DESCRICAO_VISIBILIDADE, ROTULO_FORMATO, ROTULO_MODO, ROTULO_VISIBILIDADE, Selecao } from './ui';
 
 export const ROTULO_CRITERIO: Record<Criterio, string> = {
   PONTOS: 'Pontos',
@@ -137,17 +137,17 @@ export function CamposDoRegulamento({ reg, setReg }: Props) {
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo rotulo="Mínimo de jogadores por equipe" type="number" min={1} max={50} value={reg.minJogadores} onChange={num('minJogadores')} />
-        <Campo rotulo="Máximo de jogadores por equipe" type="number" min={1} max={50} value={reg.maxJogadores} onChange={num('maxJogadores')} />
+        <CampoNumero rotulo="Mínimo de jogadores por equipe" maxLength={2} valor={reg.minJogadores} aoMudar={(n) => setReg({ ...reg, minJogadores: n })} />
+        <CampoNumero rotulo="Máximo de jogadores por equipe" maxLength={2} valor={reg.maxJogadores} aoMudar={(n) => setReg({ ...reg, maxJogadores: n })} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Campo rotulo="Pontos por vitória" type="number" min={0} max={10} value={reg.pontosVitoria} onChange={num('pontosVitoria')} />
-        <Campo rotulo="Pontos por empate" type="number" min={0} max={10} value={reg.pontosEmpate} onChange={num('pontosEmpate')} />
-        <Campo rotulo="Pontos por derrota" type="number" min={0} max={10} value={reg.pontosDerrota} onChange={num('pontosDerrota')} />
+        <CampoNumero rotulo="Pontos por vitória" maxLength={2} valor={reg.pontosVitoria} aoMudar={(n) => setReg({ ...reg, pontosVitoria: n })} />
+        <CampoNumero rotulo="Pontos por empate" maxLength={2} valor={reg.pontosEmpate} aoMudar={(n) => setReg({ ...reg, pontosEmpate: n })} />
+        <CampoNumero rotulo="Pontos por derrota" maxLength={2} valor={reg.pontosDerrota} aoMudar={(n) => setReg({ ...reg, pontosDerrota: n })} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo rotulo="Amarelos para suspensão" type="number" min={2} max={10} value={reg.amarelosParaSuspensao} onChange={num('amarelosParaSuspensao')} />
-        <Campo rotulo="Jogos de suspensão por vermelho" type="number" min={1} max={10} value={reg.jogosSuspensaoVermelho} onChange={num('jogosSuspensaoVermelho')} />
+        <CampoNumero rotulo="Amarelos para suspensão" maxLength={2} valor={reg.amarelosParaSuspensao} aoMudar={(n) => setReg({ ...reg, amarelosParaSuspensao: n })} />
+        <CampoNumero rotulo="Jogos de suspensão por vermelho" maxLength={2} valor={reg.jogosSuspensaoVermelho} aoMudar={(n) => setReg({ ...reg, jogosSuspensaoVermelho: n })} />
       </div>
       {reg.formato !== 'MATA_MATA' && (
         <div className="grid gap-4 sm:grid-cols-2">

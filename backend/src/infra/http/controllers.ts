@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
 import { Autenticar, RegistrarUsuario } from '../../application/casos-de-uso/auth';
 import { CampeonatoVisto, Contexto } from '../../application/casos-de-uso/base';
 import {
@@ -55,7 +55,7 @@ import {
   SolicitarInscricaoDto,
 } from './dto';
 
-const Uuid = new ParseUUIDPipe({ version: '4' });
+const Uuid = new ParseUUIDPipe({ version: '4', exceptionFactory: () => new BadRequestException('Identificador inválido') });
 const ctx = (ator: Ator, chave: string | null): Contexto => ({ ator, chave });
 
 /** Controllers só traduzem HTTP ⇄ casos de uso. Nenhuma regra de negócio nem de permissão mora aqui. */

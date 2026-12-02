@@ -1,4 +1,4 @@
-import { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, useState } from 'react';
+import { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, useEffect, useState } from 'react';
 import { Formato, ModoInscricao, PapelNoCampeonato, Status, StatusInscricao, Visibilidade } from '../api/tipos';
 
 export const ROTULO_STATUS: Record<Status, string> = {
@@ -210,5 +210,113 @@ export function BotaoCopiar({ texto, rotulo = 'Copiar' }: { texto: string; rotul
     >
       {copiado ? 'Copiado!' : rotulo}
     </Botao>
+  );
+}
+
+/** Posições de futebol, na mesma ordem do backend. */
+export const POSICOES = ['Goleiro', 'Zagueiro', 'Meio', 'Atacante'] as const;
+
+/** Lista de seleção da posição do jogador (nada de texto livre). */
+export function SeletorDePosicao({
+  valor,
+  aoMudar,
+  rotulo = 'Posição',
+  className = '',
+}: {
+  valor: string;
+  aoMudar: (v: string) => void;
+  rotulo?: string;
+  className?: string;
+}) {
+  // dados antigos podem ter uma posição fora da lista: ela continua aparecendo até ser trocada
+  const antiga = valor && !(POSICOES as readonly string[]).includes(valor) ? valor : null;
+  return (
+    <select
+      aria-label={rotulo}
+      value={valor}
+      onChange={(e) => aoMudar(e.target.value)}
+      className={`min-w-0 rounded-md border border-linha px-2 py-1.5 text-sm ${valor ? '' : 'text-suave'} ${className}`}
+    >
+      <option value="">{rotulo}</option>
+      {antiga && <option value={antiga}>{antiga}</option>}
+      {POSICOES.map((p) => (
+        <option key={p} value={p}>
+          {p}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/**
+ * Campo numérico que deixa apagar tudo. Enquanto está vazio, o valor anterior continua valendo
+ * para quem usa o formulário; ao sair do campo vazio, ele volta ao último número válido.
+ */
+export function CampoNumero({
+  valor,
+  aoMudar,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'type'> & { rotulo: string; dica?: string; valor: number; aoMudar: (n: number) => void }) {
+  const [texto, setTexto] = useState(String(valor));
+  useEffect(() => {
+    // o valor mudou por fora (ex.: restaurar padrões): acompanha, a não ser que a pessoa esteja digitando
+    setTexto((atual) => (atual === '' || Number(atual) === valor ? atual : String(valor)));
+  }, [valor]);
+  return (
+    <Campo
+      {...props}
+      type="text"
+      inputMode="numeric"
+      value={texto}
+      onChange={(e) => {
+        const limpo = e.target.value.replace(/\D/g, '');
+        setTexto(limpo);
+        if (limpo !== '') aoMudar(Number(limpo));
+      }}
+      onBlur={() => {
+        if (texto === '') setTexto(String(valor));
+      }}
+    />
+  );
+}
+
+/** Janela de confirmação para ações que não dá para desfazer (evita clique sem querer). */
+export function ConfirmarAcao({
+  titulo,
+  children,
+  rotuloConfirmar,
+  aoConfirmar,
+  aoCancelar,
+  carregando,
+}: {
+  titulo: string;
+  children: ReactNode;
+  rotuloConfirmar: string;
+  aoConfirmar: () => void;
+  aoCancelar: () => void;
+  carregando?: boolean;
+}) {
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => e.key === 'Escape' && aoCancelar();
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [aoCancelar]);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-tinta/40 p-4" role="alertdialog" aria-modal="true" aria-labelledby="titulo-confirmar" onClick={aoCancelar}>
+      <div className="w-full max-w-md space-y-4 rounded-xl bg-cartao p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+        <h2 id="titulo-confirmar" className="font-display text-2xl font-bold uppercase">
+          {titulo}
+        </h2>
+        <div className="space-y-2 text-sm text-suave">{children}</div>
+        <div className="flex justify-end gap-2 pt-2">
+          <Botao variante="secundario" onClick={aoCancelar}>
+            Cancelar
+          </Botao>
+          <Botao variante="perigo" onClick={aoConfirmar} carregando={carregando}>
+            {rotuloConfirmar}
+          </Botao>
+        </div>
+      </div>
+    </div>
   );
 }

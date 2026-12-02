@@ -1,9 +1,10 @@
 import 'dotenv/config';
 import 'reflect-metadata';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule, OpcoesApp } from './app.module';
 import { FiltroDeErros } from './infra/http/filtro-erros';
+import { criarPipeDeValidacao } from './infra/http/validacao';
 
 export function lerOpcoes(env = process.env): OpcoesApp {
   const persistencia = env.PERSISTENCIA === 'postgres' ? 'postgres' : 'memoria';
@@ -23,7 +24,7 @@ export function lerOpcoes(env = process.env): OpcoesApp {
 export function configurarApp(app: INestApplication): INestApplication {
   app.setGlobalPrefix('api');
   app.enableCors();
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  app.useGlobalPipes(criarPipeDeValidacao());
   app.useGlobalFilters(new FiltroDeErros());
   app.enableShutdownHooks();
   return app;

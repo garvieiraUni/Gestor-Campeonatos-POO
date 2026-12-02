@@ -18,6 +18,7 @@ import {
 } from 'class-validator';
 import {
   NIVEIS_BANIMENTO,
+  POSICOES,
   NivelBanimento,
   TIPOS_CRITERIO,
   TIPOS_FORMATO,
@@ -76,7 +77,7 @@ export class AdicionarJogadorDto {
   @IsString() @MinLength(2) @MaxLength(80) nome!: string;
   @IsInt() @Min(1) @Max(99) numero!: number;
   @IsString() @MinLength(1) @MaxLength(40) documento!: string;
-  @IsOptional() @IsString() @MaxLength(30) posicao?: string;
+  @IsOptional() @IsIn(POSICOES, { message: 'A posição deve ser: ' + POSICOES.join(', ') }) posicao?: string;
 }
 
 export class RegistrarEventoDto {
@@ -106,7 +107,7 @@ export class JogadorDaInscricaoDto {
   @IsString() @MinLength(2) @MaxLength(80) nome!: string;
   @IsInt() @Min(1) @Max(99) numero!: number;
   @IsString() @MinLength(1) @MaxLength(40) documento!: string;
-  @IsOptional() @IsString() @MaxLength(30) posicao?: string;
+  @IsOptional() @IsIn(POSICOES, { message: 'A posição deve ser: ' + POSICOES.join(', ') }) posicao?: string;
 }
 
 export class SolicitarInscricaoDto {
